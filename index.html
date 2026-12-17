@@ -10,8 +10,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- 引入 Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -49,30 +47,26 @@
             font-family: 'Inter', 'Noto Serif TC', sans-serif;
             min-height: 100vh;
         }
-
         /* 玻璃擬態卡片 */
         .glass-card {
-            background: rgba(20, 20, 27, 0.78);
+            background: rgba(20, 20, 27, 0.8);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(212, 175, 55, 0.24);
             box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
         }
-
         /* 盧恩彩蛋金色高亮卡片 */
         .rune-glow-card {
             background: linear-gradient(145deg, rgba(46, 36, 14, 0.92) 0%, rgba(20, 20, 27, 0.96) 100%);
             border: 1.5px solid rgba(243, 229, 171, 0.65);
             box-shadow: 0 0 32px rgba(212, 175, 55, 0.25), inset 0 0 20px rgba(212, 175, 55, 0.12);
         }
-
         /* 金色漸層標題文字 */
         .text-gold-gradient {
             background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #e4c772 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-
         /* 主按鈕金色漸層 */
         .btn-gold {
             background: linear-gradient(135deg, #d4af37 0%, #b5952f 100%);
@@ -89,7 +83,6 @@
             opacity: 0.45;
             cursor: not-allowed;
         }
-
         /* 掃描光條動畫 */
         @keyframes scanLine {
             0% { top: 0%; opacity: 0; }
@@ -100,7 +93,14 @@
         .animate-scan {
             animation: scanLine 2.2s ease-in-out infinite;
         }
-
+        /* 旋轉載入動畫 */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spinSlow 1.1s linear infinite;
+        }
         /* 自訂捲軸 */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0b0b0f; }
@@ -110,15 +110,18 @@
 </head>
 <body class="antialiased selection:bg-gold-400/30 selection:text-gold-100">
 
-    <!-- 頂部通知 Toast 容器 (不使用 alert) -->
-    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+    <!-- 頂部通知 Toast 容器 -->
+    <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
     <!-- 頂部導覽列 -->
     <nav class="sticky top-0 z-40 border-b border-gold-400/20 bg-ink/85 backdrop-blur-md">
         <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-gold-400/15 border border-gold-400/40 flex items-center justify-center text-gold-200 shrink-0">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <!-- Inline SVG: 星芒圖示 -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                    </svg>
                 </div>
                 <span class="font-serif text-base sm:text-lg font-bold tracking-wider text-gold-gradient truncate">
                     玄墨金紋 — AI 手相與能量印記解析
@@ -129,49 +132,62 @@
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gold-400/35 bg-gold-400/10 hover:bg-gold-400/20 text-gold-200 text-xs sm:text-sm transition">
                     <span>← 運勢首頁</span>
                 </a>
-                <button id="open-settings-btn" type="button" class="p-2 rounded-xl border border-gold-400/25 bg-ink-light hover:bg-gold-400/10 text-gold-200 transition" title="自訂返回網址">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
+                <button type="button" onclick="openUrlModal()" class="p-2 rounded-xl border border-gold-400/25 bg-ink-light hover:bg-gold-400/10 text-gold-200 transition" title="自訂返回網址" aria-label="自訂返回網址">
+                    <!-- Inline SVG: 齒輪圖示 -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
                 </button>
             </div>
         </div>
     </nav>
 
     <!-- 自訂返回網址 Modal -->
-    <div id="url-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="url-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeUrlModal()">
         <div class="glass-card rounded-2xl p-6 w-full max-w-md border border-gold-400/40">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-serif text-lg text-gold-200 flex items-center gap-2">
-                    <i data-lucide="link" class="w-4 h-4 text-gold-400"></i>
+                    <svg class="w-4 h-4 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
                     自訂「← 運勢首頁」網址
                 </h3>
-                <button id="close-settings-btn" type="button" class="text-stone-400 hover:text-gold-200 p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="closeUrlModal()" class="text-stone-400 hover:text-gold-200 p-1 rounded-lg">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
                 </button>
             </div>
             <label class="block text-xs text-stone-400 mb-2">目標網址（將儲存於本機瀏覽器）</label>
             <input type="url" id="return-url-input" placeholder="https://sshw304-ops.github.io/sshw304/"
                 class="w-full bg-ink-dark border border-gold-400/30 rounded-xl px-4 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400 mb-4">
             <div class="flex justify-end gap-2">
-                <button id="reset-url-btn" type="button" class="px-4 py-2 rounded-xl border border-stone-600/60 text-stone-300 text-sm hover:bg-stone-800 transition">恢復預設</button>
-                <button id="save-url-btn" type="button" class="btn-gold px-5 py-2 rounded-xl text-sm font-medium">儲存網址</button>
+                <button type="button" onclick="resetReturnUrl()" class="px-4 py-2 rounded-xl border border-stone-600/60 text-stone-300 text-sm hover:bg-stone-800 transition">恢復預設</button>
+                <button type="button" onclick="saveReturnUrl()" class="btn-gold px-5 py-2 rounded-xl text-sm font-medium">儲存網址</button>
             </div>
         </div>
     </div>
 
     <!-- 如何取得免費 API Key 教學 Modal -->
-    <div id="api-guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="api-guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeApiGuide()">
         <div class="glass-card rounded-2xl p-6 sm:p-7 w-full max-w-lg border border-gold-400/45 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-gold-400/20">
                 <h3 class="font-serif text-lg sm:text-xl text-gold-gradient font-bold flex items-center gap-2">
-                    <i data-lucide="help-circle" class="w-5 h-5 text-gold-400"></i>
+                    <svg class="w-5 h-5 text-gold-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
                     如何取得免費 Gemini API Key？
                 </h3>
-                <button id="close-api-guide-btn" type="button" class="text-stone-400 hover:text-gold-200 p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="closeApiGuide()" class="text-stone-400 hover:text-gold-200 p-1 rounded-lg" aria-label="關閉視窗">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
                 </button>
             </div>
 
-            <div class="space-y-3.5 text-sm text-stone-200 leading-relaxed mb-5">
+            <div class="space-y-3 text-sm text-stone-200 leading-relaxed mb-5">
                 <div class="flex items-start gap-3 bg-ink-dark/70 border border-gold-400/15 rounded-xl p-3.5">
                     <span class="w-6 h-6 rounded-full bg-gold-400/20 border border-gold-400/50 text-gold-200 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
                     <div>
@@ -183,7 +199,7 @@
                     <span class="w-6 h-6 rounded-full bg-gold-400/20 border border-gold-400/50 text-gold-200 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
                     <div>
                         <p class="font-medium text-gold-100">點選「Get API key」</p>
-                        <p class="text-xs text-stone-400 mt-0.5">進入頁面後，在左側或上方選單找到「Get API key」。</p>
+                        <p class="text-xs text-stone-400 mt-0.5">進入頁面後，在選單中找到並點擊「Get API key」。</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3 bg-ink-dark/70 border border-gold-400/15 rounded-xl p-3.5">
@@ -203,16 +219,20 @@
             </div>
 
             <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3.5 mb-5 flex items-start gap-2.5 text-xs text-emerald-200/90 leading-relaxed">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                <span><strong>隱私安全提示：</strong>金鑰僅儲存在您個人瀏覽器本機（localStorage），不會上傳至任何第三方伺服器。若使用共用裝置，測試完成後可點擊「清除金鑰」按鈕移除紀錄。</span>
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+                </svg>
+                <span><strong>隱私安全提示：</strong>金鑰僅儲存在您個人瀏覽器本機（localStorage），不會上傳至任何第三方伺服器。若使用共用裝置，測試完成後可點擊「清除金鑰」移除紀錄。</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5 justify-end">
-                <button id="close-api-guide-btn-2" type="button" class="px-4 py-2.5 rounded-xl border border-stone-600/60 text-stone-300 text-sm hover:bg-stone-800 transition">我知道了</button>
-                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
+                <button type="button" onclick="closeApiGuide()" class="px-4 py-2.5 rounded-xl border border-stone-600/60 text-stone-300 text-sm hover:bg-stone-800 transition">我知道了</button>
+                <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer"
                    class="btn-gold px-5 py-2.5 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-1.5">
                     <span>前往 Google AI Studio</span>
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
                 </a>
             </div>
         </div>
@@ -224,7 +244,9 @@
         <!-- 頁首副標說明 -->
         <header class="text-center mb-8">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold-400/30 bg-gold-400/5 text-gold-200 text-xs tracking-widest mb-3">
-                <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                </svg>
                 <span>五行手型 × 三大主線 × 流年時間軸 × 盧恩彩蛋偵測</span>
             </div>
             <p class="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
@@ -237,18 +259,24 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div class="flex flex-wrap items-center gap-2.5">
                     <h2 class="font-serif text-lg text-gold-200 flex items-center gap-2">
-                        <i data-lucide="key-round" class="w-4 h-4 text-gold-400"></i>
+                        <svg class="w-4 h-4 text-gold-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/>
+                        </svg>
                         Gemini API Key 設定
                     </h2>
-                    <button id="open-api-guide-btn" type="button"
-                        class="text-xs text-gold-200 hover:text-gold-100 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-gold-400/40 bg-gold-400/10 hover:bg-gold-400/20 transition">
-                        <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-                        如何取得免費 API Key
+                    <button type="button" onclick="openApiGuide()"
+                        class="text-xs text-gold-200 hover:text-gold-100 inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-gold-400/45 bg-gold-400/15 hover:bg-gold-400/25 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        <span>如何取得免費 API Key</span>
                     </button>
                 </div>
-                <button id="toggle-history-btn" type="button" class="text-xs sm:text-sm text-gold-200 hover:text-gold-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gold-400/25 bg-gold-400/10 hover:bg-gold-400/20 transition self-start sm:self-auto">
-                    <i data-lucide="history" class="w-4 h-4"></i>
-                    本機歷史紀錄 (<span id="history-count">0</span> / 4)
+                <button type="button" onclick="toggleHistoryPanel()" class="text-xs sm:text-sm text-gold-200 hover:text-gold-100 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gold-400/25 bg-gold-400/10 hover:bg-gold-400/20 transition self-start sm:self-auto cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+                    </svg>
+                    <span>本機歷史紀錄 (<span id="history-count">0</span> / 4)</span>
                 </button>
             </div>
 
@@ -256,22 +284,28 @@
                 <div class="relative flex-1">
                     <input type="password" id="api-key-input" placeholder="請輸入您的 Gemini API Key（將記住於本機 localStorage）"
                         class="w-full bg-ink-dark border border-gold-400/25 rounded-xl px-4 py-3 pr-11 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400/70 transition">
-                    <button id="toggle-key-visibility" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-gold-200 p-1" title="顯示/隱藏金鑰">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    <button type="button" id="toggle-key-visibility" onclick="toggleKeyVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-gold-200 p-1" title="顯示/隱藏金鑰">
+                        <svg id="eye-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
                     </button>
                 </div>
                 <div class="flex gap-2">
-                    <button id="save-key-btn" type="button" class="btn-gold flex-1 sm:flex-none rounded-xl px-6 py-3 text-sm font-medium whitespace-nowrap">
+                    <button type="button" onclick="saveApiKey()" class="btn-gold flex-1 sm:flex-none rounded-xl px-6 py-3 text-sm font-medium whitespace-nowrap">
                         儲存金鑰
                     </button>
-                    <button id="clear-key-btn" type="button" class="rounded-xl px-4 py-3 text-sm font-medium whitespace-nowrap border border-red-500/35 bg-red-950/30 hover:bg-red-900/45 text-red-200 transition inline-flex items-center gap-1.5" title="移除本機儲存的金鑰">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <button type="button" onclick="clearApiKey()" class="rounded-xl px-4 py-3 text-sm font-medium whitespace-nowrap border border-red-500/35 bg-red-950/30 hover:bg-red-900/45 text-red-200 transition inline-flex items-center gap-1.5" title="移除本機儲存的金鑰">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                        </svg>
                         <span>清除金鑰</span>
                     </button>
                 </div>
             </div>
             <p class="text-xs text-stone-400 mt-2.5 flex items-start gap-1.5 leading-relaxed">
-                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-400 shrink-0 mt-0.5"></i>
+                <svg class="w-3.5 h-3.5 text-gold-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+                </svg>
                 <span>您的金鑰與手掌照片僅直接傳送至 Google Gemini 3.5 Flash-Lite API，不經過任何第三方伺服器。</span>
             </p>
 
@@ -285,12 +319,14 @@
         <!-- 基本資料與手掌上傳卡片 -->
         <section class="glass-card rounded-2xl p-5 sm:p-8 mb-8">
             <h2 class="font-serif text-lg sm:text-xl text-gold-200 mb-5 flex items-center gap-2">
-                <i data-lucide="user-round" class="w-5 h-5 text-gold-400"></i>
+                <svg class="w-5 h-5 text-gold-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
                 基本資料與手掌影像
             </h2>
 
             <!-- 使用者基本資料欄位 -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 mb-6">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 <div class="col-span-2 sm:col-span-1">
                     <label class="block text-xs text-stone-400 mb-1.5">姓名／稱呼</label>
                     <input type="text" id="name-input" placeholder="例如：王小明"
@@ -309,14 +345,7 @@
                         class="w-full bg-ink-dark border border-gold-400/20 rounded-xl px-3 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400/60">
                 </div>
                 <div>
-                    <label class="block text-xs text-stone-400 mb-1.5">慣用手</label>
-                    <select id="dominant-hand-input" class="w-full bg-ink-dark border border-gold-400/20 rounded-xl px-3 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400/60">
-                        <option value="右手">右手</option>
-                        <option value="左手">左手</option>
-                    </select>
-                </div>
-                <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs text-stone-400 mb-1.5">拍攝手別</label>
+                    <label class="block text-xs text-stone-400 mb-1.5">分析手別</label>
                     <select id="hand-side-input" class="w-full bg-ink-dark border border-gold-400/20 rounded-xl px-3 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400/60">
                         <option value="左手">左手</option>
                         <option value="右手">右手</option>
@@ -334,8 +363,10 @@
                     <div id="scan-overlay" class="hidden absolute inset-0 bg-ink/40 backdrop-blur-[1px]">
                         <div class="w-full h-0.5 bg-gold-200 shadow-[0_0_16px_#f3e5ab] absolute animate-scan"></div>
                     </div>
-                    <button id="clear-image-btn" type="button" class="absolute top-2 right-2 bg-ink/85 hover:bg-red-900/90 text-stone-200 p-1.5 rounded-full border border-white/15 transition" title="移除照片">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                    <button type="button" onclick="clearSelectedImage()" class="absolute top-2 right-2 bg-ink/85 hover:bg-red-900/90 text-stone-200 p-1.5 rounded-full border border-white/15 transition" title="移除照片">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
                     </button>
                 </div>
 
@@ -354,19 +385,23 @@
                 </div>
 
                 <!-- 隱藏的上傳與相機 input -->
-                <input type="file" id="file-upload" accept="image/*" class="hidden">
-                <input type="file" id="camera-upload" accept="image/*" capture="environment" class="hidden">
+                <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleImageFile(this.files[0])">
+                <input type="file" id="camera-upload" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(this.files[0])">
 
                 <!-- 選擇檔案 / 手機相機拍照按鈕 -->
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <button type="button" onclick="document.getElementById('camera-upload').click()"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gold-400/45 bg-gold-400/10 hover:bg-gold-400/20 text-gold-200 text-sm transition">
-                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                        </svg>
                         手機相機拍照
                     </button>
                     <button type="button" onclick="document.getElementById('file-upload').click()"
                         class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-stone-600/70 bg-stone-800/70 hover:bg-stone-700/70 text-stone-200 text-sm transition">
-                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
                         選擇照片檔案
                     </button>
                 </div>
@@ -374,13 +409,17 @@
 
             <!-- 開始 AI 深度解析按鈕 -->
             <div class="mt-6 flex flex-col items-center">
-                <button id="analyze-btn" disabled type="button" class="btn-gold w-full sm:w-auto sm:min-w-[280px] rounded-xl px-8 py-3.5 text-base font-serif font-semibold tracking-widest flex items-center justify-center gap-2">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <button id="analyze-btn" disabled type="button" onclick="startAnalysis()" class="btn-gold w-full sm:w-auto sm:min-w-[280px] rounded-xl px-8 py-3.5 text-base font-serif font-semibold tracking-widest flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                    </svg>
                     開始 AI 深度解析
                 </button>
                 <div id="loading-status" class="hidden mt-4 text-center">
                     <div class="inline-flex items-center gap-2.5 text-gold-200 text-sm">
-                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                        <svg class="w-4 h-4 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                        </svg>
                         <span id="loading-text">正在啟動 AI 視覺掃描手掌格局...</span>
                     </div>
                 </div>
@@ -396,25 +435,32 @@
                     <h2 class="font-serif text-2xl text-gold-gradient font-bold">玄墨金紋 — 深度解析報告</h2>
                     <p id="report-meta" class="text-xs text-stone-400 mt-1"></p>
                 </div>
-                <button id="copy-report-top-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gold-400/40 bg-gold-400/10 hover:bg-gold-400/20 text-gold-100 text-xs sm:text-sm transition">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    一鍵複製完整報告
+                <button type="button" onclick="copyFullReport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gold-400/40 bg-gold-400/10 hover:bg-gold-400/20 text-gold-100 text-xs sm:text-sm transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    一鍵複製純文字報告
                 </button>
             </div>
 
-            <!-- 1. 偵測到掌心能量印記／彩蛋 (僅在 detected 為 true 時顯示) -->
+            <!-- 1. 偵測到掌心能量印記／彩蛋 -->
             <section id="energy-mark-card" class="hidden rune-glow-card rounded-2xl p-6 relative overflow-hidden">
                 <div class="flex items-start gap-4">
                     <div class="w-12 h-12 rounded-xl bg-gold-400/20 border border-gold-200/60 flex items-center justify-center shrink-0 text-gold-200">
-                        <i data-lucide="wand-sparkles" class="w-6 h-6"></i>
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                        </svg>
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2 mb-2">
                             <span class="px-2.5 py-0.5 rounded-full bg-gold-400/25 border border-gold-200/50 text-gold-100 text-xs font-medium tracking-wider">
-                                偵測到掌心能量印記／彩蛋
+                                能量印記彩蛋
                             </span>
-                            <span class="text-xs text-emerald-400 flex items-center gap-1">
-                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 已自動過濾墨水干擾
+                            <span class="text-xs text-emerald-400 inline-flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                                已自動過濾墨水干擾
                             </span>
                         </div>
                         <h3 id="energy-mark-title" class="font-serif text-lg sm:text-xl text-gold-100 font-semibold mb-1.5"></h3>
@@ -426,19 +472,13 @@
 
             <!-- 整體總覽 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-3">
-                    <i data-lucide="scroll-text" class="w-5 h-5 text-gold-400"></i>
-                    整體格局總評
-                </h3>
+                <h3 class="font-serif text-xl text-gold-200 mb-3">整體格局總評</h3>
                 <p id="overall-summary" class="text-sm sm:text-base text-stone-200 leading-relaxed"></p>
             </section>
 
-            <!-- 2. 手型格局 -->
+            <!-- 2. 五行手型格局 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-4">
-                    <i data-lucide="hand" class="w-5 h-5 text-gold-400"></i>
-                    手型格局
-                </h3>
+                <h3 class="font-serif text-xl text-gold-200 mb-4">五行手型格局</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4 flex flex-col justify-center">
                         <span class="text-xs text-stone-400 mb-1">手型與五行屬性</span>
@@ -454,201 +494,174 @@
 
             <!-- 3. 三大主線 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-4">
-                    <i data-lucide="git-branch" class="w-5 h-5 text-gold-400"></i>
-                    三大主線深度解析
-                </h3>
+                <h3 class="font-serif text-xl text-gold-200 mb-4">三大主線深度解析</h3>
                 <div id="major-lines-container" class="space-y-4"></div>
             </section>
 
-            <!-- 4. 輔助線與掌丘 -->
+            <!-- 4. 輔助線、特殊紋路與七大掌丘 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-4">
-                    <i data-lucide="mountain" class="w-5 h-5 text-gold-400"></i>
-                    輔助線與掌丘分析
-                </h3>
+                <h3 class="font-serif text-xl text-gold-200 mb-4">輔助線、特殊紋路與七大掌丘</h3>
                 <div id="minor-and-mounts-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- 5. 垂直視覺化流年時間軸 -->
+            <!-- 5. 視覺化流年時間軸 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-1.5">
-                    <i data-lucide="hourglass" class="w-5 h-5 text-gold-400"></i>
-                    專屬流年運勢時間軸
-                </h3>
-                <p class="text-xs text-stone-400 mb-6">依據您的年齡與掌紋流年走向，推算過去關鍵期、當前重點與未來轉折期。</p>
+                <h3 class="font-serif text-xl text-gold-200 mb-1.5">視覺化流年時間軸</h3>
+                <p class="text-xs text-stone-400 mb-6">依據您的年齡與掌紋走向，推算過去關鍵期、當前重點與未來三個轉折期。</p>
                 <div id="timeline-container" class="relative border-l-2 border-gold-400/35 ml-3 sm:ml-4 pl-6 space-y-6"></div>
             </section>
 
-            <!-- 6. 專屬水晶與「左進右出」佩戴建議 -->
+            <!-- 6. 專屬天然水晶與「左進右出」建議 -->
             <section class="glass-card rounded-2xl p-6 border-gold-400/40">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2">
-                        <i data-lucide="gem" class="w-5 h-5 text-gold-400"></i>
-                        專屬水晶與「左進右出」佩戴建議
-                    </h3>
-                    <span class="text-xs px-2.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-200">
-                        嚴選自您的收藏庫
-                    </span>
+                    <h3 class="font-serif text-xl text-gold-200">專屬天然水晶與「左進右出」建議</h3>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-200">嚴選自您的 10 款收藏庫</span>
                 </div>
                 <div id="crystals-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
             </section>
 
             <!-- 7. 實踐建議 -->
             <section class="glass-card rounded-2xl p-6">
-                <h3 class="font-serif text-xl text-gold-200 flex items-center gap-2 mb-4">
-                    <i data-lucide="compass" class="w-5 h-5 text-gold-400"></i>
-                    實踐建議（事業・財富・感情・健康）
-                </h3>
+                <h3 class="font-serif text-xl text-gold-200 mb-4">實踐建議（事業・財富・感情・健康）</h3>
                 <div id="advice-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- 報告底部按鈕列 -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-                <button id="copy-report-btn" type="button" class="btn-gold w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2">
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    一鍵複製完整報告
+                <button type="button" onclick="copyFullReport()" class="btn-gold w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2">
+                    一鍵複製純文字報告
                 </button>
-                <button id="save-history-btn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-gold-400/40 bg-gold-400/10 hover:bg-gold-400/20 text-gold-100 text-sm inline-flex items-center justify-center gap-2 transition">
-                    <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                <button type="button" onclick="saveCurrentToHistory()" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-gold-400/40 bg-gold-400/10 hover:bg-gold-400/20 text-gold-100 text-sm inline-flex items-center justify-center gap-2 transition">
                     儲存至本機紀錄
                 </button>
                 <a id="bottom-back-link" href="https://sshw304-ops.github.io/sshw304/" target="_blank" rel="noopener noreferrer"
                    class="w-full sm:w-auto px-6 py-3 rounded-xl border border-gold-400/35 bg-ink-light hover:bg-gold-400/15 text-gold-200 text-sm inline-flex items-center justify-center gap-2 transition">
-                    <span>返回每日運勢首頁</span>
+                    返回每日運勢首頁
                 </a>
             </div>
         </main>
 
         <!-- 底部免責提醒 -->
         <footer class="mt-14 pt-6 border-t border-gold-400/15 text-center text-xs text-stone-400 leading-relaxed">
-            <p>本工具由 AI 視覺模型輔助解析，僅供娛樂與自我覺察參考，建議於光線充足、不反光處拍攝。玄墨金紋 © 2026 • 獨立單頁式網頁應用程式</p>
+            <p>本工具由 AI 視覺模型輔助解析，僅供娛樂與自我覺察參考，建議於光線充足、不反光處拍攝。</p>
+            <p class="mt-1 text-stone-500">玄墨金紋 © 2026 • 獨立單頁式網頁應用程式</p>
         </footer>
     </div>
 
     <script>
-        // 初始化 Lucide 圖示
-        lucide.createIcons();
-
-        // 常數與本機儲存鍵名
+        // 常數設定
         const DEFAULT_RETURN_URL = 'https://sshw304-ops.github.io/sshw304/';
         const KEY_API = 'xuanmo_gemini_api_key';
         const KEY_URL = 'xuanmo_return_url';
         const KEY_HISTORY = 'xuanmo_palm_history_v1';
         const MAX_HISTORY = 4;
 
-        // 狀態變數
+        // 全域狀態
         let currentImageBase64 = null;
         let currentReport = null;
         let loadingTimer = null;
 
-        // DOM 元素
-        const apiKeyInput = document.getElementById('api-key-input');
-        const toggleKeyBtn = document.getElementById('toggle-key-visibility');
-        const saveKeyBtn = document.getElementById('save-key-btn');
-        const fileUpload = document.getElementById('file-upload');
-        const cameraUpload = document.getElementById('camera-upload');
-        const previewContainer = document.getElementById('preview-container');
-        const imagePreview = document.getElementById('image-preview');
-        const uploadPrompt = document.getElementById('upload-prompt');
-        const clearImageBtn = document.getElementById('clear-image-btn');
-        const analyzeBtn = document.getElementById('analyze-btn');
-        const scanOverlay = document.getElementById('scan-overlay');
-        const loadingStatus = document.getElementById('loading-status');
-        const loadingText = document.getElementById('loading-text');
-        const resultSection = document.getElementById('result-section');
-
-        // 網址設定 Modal 元素
-        const urlModal = document.getElementById('url-modal');
-        const returnUrlInput = document.getElementById('return-url-input');
-        const topBackLink = document.getElementById('top-back-link');
-        const bottomBackLink = document.getElementById('bottom-back-link');
-
-        // API 教學 Modal 元素
-        const apiGuideModal = document.getElementById('api-guide-modal');
-        const clearKeyBtn = document.getElementById('clear-key-btn');
-            const el = document.createElement('div');
-            const styles = {
-                success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-200',
-                error: 'border-red-500/50 bg-red-950/95 text-red-200',
-                info: 'border-gold-400/50 bg-ink/95 text-gold-100'
-            };
-            el.className = `px-4 py-3 rounded-xl border shadow-xl text-sm backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 pointer-events-auto ${styles[type] || styles.info}`;
-            el.textContent = message;
-            container.appendChild(el);
-            requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
-            setTimeout(() => {
-                el.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => el.remove(), 300);
-            }, 3400);
+        // 通知 Toast 函式
+        function showToast(message, type) {
+            try {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const el = document.createElement('div');
+                const styles = {
+                    success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-200',
+                    error: 'border-red-500/50 bg-red-950/95 text-red-200',
+                    info: 'border-gold-400/50 bg-ink/95 text-gold-100'
+                };
+                el.className = 'px-4 py-3 rounded-xl border shadow-xl text-sm backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 pointer-events-auto ' + (styles[type] || styles.info);
+                el.textContent = message;
+                container.appendChild(el);
+                requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+                setTimeout(() => {
+                    el.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => el.remove(), 300);
+                }, 3400);
+            } catch (e) {
+                console.error(e);
+            }
         }
 
-        // 套用返回網址
+        // Modal 開關函式（獨立防呆）
+        function openApiGuide() {
+            const modal = document.getElementById('api-guide-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeApiGuide() {
+            const modal = document.getElementById('api-guide-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+        function openUrlModal() {
+            const modal = document.getElementById('url-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeUrlModal() {
+            const modal = document.getElementById('url-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // 網址設定
         function applyReturnUrl(url) {
             const validUrl = (url && url.trim()) ? url.trim() : DEFAULT_RETURN_URL;
-            topBackLink.href = validUrl;
-            bottomBackLink.href = validUrl;
-            returnUrlInput.value = validUrl;
+            const topLink = document.getElementById('top-back-link');
+            const bottomLink = document.getElementById('bottom-back-link');
+            const input = document.getElementById('return-url-input');
+            if (topLink) topLink.href = validUrl;
+            if (bottomLink) bottomLink.href = validUrl;
+            if (input) input.value = validUrl;
         }
-
-        // 初始化載入
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedKey = localStorage.getItem(KEY_API);
-            if (savedKey) apiKeyInput.value = savedKey;
-            applyReturnUrl(localStorage.getItem(KEY_URL) || DEFAULT_RETURN_URL);
-            renderHistoryList();
-        });
-
-        // Modal 控制
-        document.getElementById('open-settings-btn').addEventListener('click', () => urlModal.classList.remove('hidden'));
-        document.getElementById('close-settings-btn').addEventListener('click', () => urlModal.classList.add('hidden'));
-
-        // API Key 教學 Modal 控制
-        document.getElementById('open-api-guide-btn').addEventListener('click', () => apiGuideModal.classList.remove('hidden'));
-        document.getElementById('close-api-guide-btn').addEventListener('click', () => apiGuideModal.classList.add('hidden'));
-        document.getElementById('close-api-guide-btn-2').addEventListener('click', () => apiGuideModal.classList.add('hidden'));
-        apiGuideModal.addEventListener('click', (e) => {
-            if (e.target === apiGuideModal) apiGuideModal.classList.add('hidden');
-        });
-        document.getElementById('save-url-btn').addEventListener('click', () => {
-            const newUrl = returnUrlInput.value.trim();
+        function saveReturnUrl() {
+            const input = document.getElementById('return-url-input');
+            const newUrl = input ? input.value.trim() : '';
             if (!newUrl) {
                 showToast('請輸入有效的網址', 'error');
                 return;
             }
             localStorage.setItem(KEY_URL, newUrl);
             applyReturnUrl(newUrl);
-            urlModal.classList.add('hidden');
-            showToast('返回網址已儲存', 'success');
-        });
+            closeUrlModal();
+            showToast('首頁網址已儲存', 'success');
+        }
+        function resetReturnUrl() {
+            localStorage.removeItem(KEY_URL);
+            applyReturnUrl(DEFAULT_RETURN_URL);
+            showToast('已恢復預設首頁網址', 'info');
+        }
 
-        // 顯示/隱藏金鑰
-        toggleKeyBtn.addEventListener('click', () => {
-            const isPwd = apiKeyInput.type === 'password';
-            apiKeyInput.type = isPwd ? 'text' : 'password';
-            toggleKeyBtn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
-            lucide.createIcons();
-        });
-
-        // 儲存金鑰
-        saveKeyBtn.addEventListener('click', () => {
-            const key = apiKeyInput.value.trim();
+        // API Key 管理
+        function toggleKeyVisibility() {
+            const input = document.getElementById('api-key-input');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (!input) return;
+            const isPwd = input.type === 'password';
+            input.type = isPwd ? 'text' : 'password';
+            if (eyeIcon) {
+                eyeIcon.innerHTML = isPwd
+                    ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+                    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+        function saveApiKey() {
+            const input = document.getElementById('api-key-input');
+            const key = input ? input.value.trim() : '';
             if (!key) {
                 showToast('請先輸入 Gemini API Key', 'error');
                 return;
             }
             localStorage.setItem(KEY_API, key);
             showToast('API Key 已儲存於本機瀏覽器', 'success');
-        });
-
-        // 清除金鑰
-        clearKeyBtn.addEventListener('click', () => {
+        }
+        function clearApiKey() {
             localStorage.removeItem(KEY_API);
-            apiKeyInput.value = '';
+            const input = document.getElementById('api-key-input');
+            if (input) input.value = '';
             showToast('已清除本機儲存的 API Key', 'info');
-        });
+        }
 
-        // 圖片壓縮與轉 Base64
+        // 圖片處理與壓縮
         function handleImageFile(file) {
             if (!file) return;
             if (!file.type.startsWith('image/')) {
@@ -656,9 +669,9 @@
                 return;
             }
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = function (e) {
                 const img = new Image();
-                img.onload = () => {
+                img.onload = function () {
                     const canvas = document.createElement('canvas');
                     const maxDim = 1280;
                     let w = img.width;
@@ -675,56 +688,56 @@
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     currentImageBase64 = dataUrl.split(',')[1];
-                    imagePreview.src = dataUrl;
-                    previewContainer.classList.remove('hidden');
-                    uploadPrompt.classList.add('hidden');
-                    analyzeBtn.disabled = false;
+                    document.getElementById('image-preview').src = dataUrl;
+                    document.getElementById('preview-container').classList.remove('hidden');
+                    document.getElementById('upload-prompt').classList.add('hidden');
+                    document.getElementById('analyze-btn').disabled = false;
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
-
-        fileUpload.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
-        cameraUpload.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
-
-        clearImageBtn.addEventListener('click', () => {
+        function clearSelectedImage() {
             currentImageBase64 = null;
-            imagePreview.src = '';
-            fileUpload.value = '';
-            cameraUpload.value = '';
-            previewContainer.classList.add('hidden');
-            uploadPrompt.classList.remove('hidden');
-            analyzeBtn.disabled = true;
-        });
+            document.getElementById('image-preview').src = '';
+            document.getElementById('file-upload').value = '';
+            document.getElementById('camera-upload').value = '';
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('upload-prompt').classList.remove('hidden');
+            document.getElementById('analyze-btn').disabled = true;
+        }
 
-        // 載入文字輪播
+        // 載入提示文字輪播
         function startLoadingText() {
             const steps = [
                 '正在辨識手掌輪廓與五行手型...',
                 '偵測並自動過濾掌心人工符號／盧恩墨水...',
-                '深度解析三大主線、輔助線與掌丘狀態...',
+                '深度解析三大主線、輔助線與七大掌丘...',
                 '依據目前年齡推算專屬流年時間軸...',
                 '從您的專屬收藏挑選水晶與左右手佩戴建議...'
             ];
             let i = 0;
-            loadingText.textContent = steps[0];
+            const el = document.getElementById('loading-text');
+            if (el) el.textContent = steps[0];
             loadingTimer = setInterval(() => {
                 i = (i + 1) % steps.length;
-                loadingText.textContent = steps[i];
+                if (el) el.textContent = steps[i];
             }, 2200);
         }
-
         function stopLoadingText() {
-            if (loadingTimer) clearInterval(loadingTimer);
+            if (loadingTimer) {
+                clearInterval(loadingTimer);
+                loadingTimer = null;
+            }
         }
 
-        // 呼叫 Gemini 3.5 Flash-Lite API
-        analyzeBtn.addEventListener('click', async () => {
-            const apiKey = apiKeyInput.value.trim() || localStorage.getItem(KEY_API);
+        // 開始呼叫 Gemini 3.5 Flash-Lite API
+        async function startAnalysis() {
+            const keyInput = document.getElementById('api-key-input');
+            const apiKey = (keyInput ? keyInput.value.trim() : '') || localStorage.getItem(KEY_API);
             if (!apiKey) {
                 showToast('請先輸入並儲存 Gemini API Key', 'error');
-                apiKeyInput.focus();
+                openApiGuide();
                 return;
             }
             if (!currentImageBase64) {
@@ -735,8 +748,12 @@
             const name = document.getElementById('name-input').value.trim() || '貴賓';
             const gender = document.getElementById('gender-input').value;
             const age = parseInt(document.getElementById('age-input').value, 10) || 35;
-            const dominantHand = document.getElementById('dominant-hand-input').value;
             const handSide = document.getElementById('hand-side-input').value;
+
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const scanOverlay = document.getElementById('scan-overlay');
+            const loadingStatus = document.getElementById('loading-status');
+            const resultSection = document.getElementById('result-section');
 
             analyzeBtn.disabled = true;
             scanOverlay.classList.remove('hidden');
@@ -749,59 +766,59 @@
 - 姓名／稱呼：${name}
 - 性別：${gender}
 - 目前年齡：${age} 歲
-- 慣用手：${dominantHand}
-- 拍攝手別：${handSide}
+- 分析手別：${handSide}
 
-【分析規則】
-a. 請先偵測手掌皮膚上是否有人工繪製的墨水、盧恩符文（例如 Fehu、Perthro、Sowilo、Jera、Ehwaz、Tiwaz、Mannaz 等）、刺青或特殊記號。若有，請自動過濾這些人工痕跡，避免干擾真實掌紋判讀，並在 JSON 的 energy_mark 物件中詳細記錄偵測到的符號、畫在掌心的位置與精神寓意；若無人工繪製痕跡，請將 detected 設為 false。
-b. 提供極致詳細的手相結構化分析，涵蓋手型格局、三大主線（生命線、智慧線、感情線）、輔助線與掌丘（事業線、太陽線、財運線、掌丘總評）、依據目前年齡 ${age} 歲推算 4～5 個流年時間軸階段（過去、當前、未來轉折期）。
-c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使用者的專屬收藏清單中挑選最適合的 1～3 款：【黑銀鈦、金運石、黑曜石、黑金骨幹水晶、白色閃靈、拉利瑪、極光23、琥珀串珠、黃金貔貅、天珠造型黃金】，並依循「左進右出」能量原則明確指出應佩戴於「左手」或「右手」以及原因。
+【核心分析規則】
+1. 智慧過濾與盧恩符文彩蛋偵測：請先判斷手掌皮膚上是否有人工繪製的符號、盧恩符文（如 Fehu - Perthro - Sowilo 等）或墨水痕跡。若有，請自動過濾干擾以維持掌紋分析準確度，並將偵測到的符號與画在掌心該位置的寓意記錄在 energy_mark 中；若無人工痕跡，請將 detected 設為 false。
+2. 完整手相解析：五行手型格局、七大掌丘、三大主線（生命線、智慧線、感情線）、輔助線與特殊紋路（事業線、太陽線、財運線、三角紋等）。
+3. 視覺化流年時間軸：結合目前年齡 ${age} 歲推算 5 個階段（過去關鍵期、當前重點、未來三個轉折期）與具體建議。
+4. 專屬天然水晶與「左進右出」建議：只能從以下 10 款收藏清單中挑選最適合的 1～3 款：【黑銀鈦、金運石、黑曜石、黑金骨幹水晶、白色閃靈、拉利瑪、極光23、琥珀串珠、黃金貔貅、天珠造型黃金】，並明確標註「左手」或「右手」佩戴原則與原因。
 
 【輸出格式要求】
-請只輸出合法的純 JSON（不要包含 \`\`\`json 標記或多餘文字），結構必須完全符合：
+請只輸出合法的純 JSON（不要包含 \`\`\`json 標記或多餘文字）：
 {
   "energy_mark": {
     "detected": true或false,
-    "title": "能量印記標題（例如：掌心明堂的盧恩招財符文）",
-    "symbols": "偵測到的符號名稱（例如：Fehu - Perthro - Sowilo）",
-    "meaning": "結合畫在掌心該位置的精神與能量寓意解析"
+    "title": "能量印記標題",
+    "symbols": "偵測到的符號名稱",
+    "meaning": "結合畫在掌心該位置的精神與能量寓意"
   },
-  "overall_summary": "整體手相氣色、紋路強弱與格局總評（約100字）",
+  "overall_summary": "整體手相氣色、紋路強弱與格局總評",
   "hand_shape": {
-    "type": "手型名稱（如：火型手、土型手等）",
-    "element": "五行屬性（金／木／水／火／土）",
+    "type": "手型名稱",
+    "element": "五行屬性",
     "description": "詳細手型與性格底蘊解析"
   },
   "major_lines": {
-    "life": { "title": "生命線（地紋）", "status": "狀態簡評", "detail": "詳細走向、弧度與解讀" },
-    "head": { "title": "智慧線（人紋）", "status": "狀態簡評", "detail": "詳細走向、長短與解讀" },
-    "heart": { "title": "感情線（天紋）", "status": "狀態簡評", "detail": "詳細弧度、清晰度與解讀" }
+    "life": { "title": "生命線（地紋）", "status": "狀態簡評", "detail": "詳細解讀" },
+    "head": { "title": "智慧線（人紋）", "status": "狀態簡評", "detail": "詳細解讀" },
+    "heart": { "title": "感情線（天紋）", "status": "狀態簡評", "detail": "詳細解讀" }
   },
   "minor_lines_and_mounts": {
     "career": "事業線（玉柱紋）分析",
     "sun": "太陽線（成功線）分析",
-    "wealth": "財運線與理財紋分析",
-    "mounts_summary": "七大掌丘（金木水火土、太陽、月丘）飽滿度綜合解析"
+    "wealth": "財運線與特殊紋路分析",
+    "mounts_summary": "七大掌丘飽滿度綜合解析"
   },
   "timeline": [
-    { "age_range": "歲數區間", "phase": "過去關鍵期", "description": "流年狀況描述", "advice": "對應建議" },
-    { "age_range": "${Math.max(1, age - 1)}-${age + 1}歲", "phase": "當前重點", "description": "現在的流年重點", "advice": "當下具體行動建議" },
-    { "age_range": "${age + 2}-${age + 5}歲", "phase": "未來轉折期（一）", "description": "流年預測", "advice": "提前佈局建議" },
-    { "age_range": "${age + 6}-${age + 10}歲", "phase": "未來轉折期（二）", "description": "流年預測", "advice": "提前佈局建議" },
-    { "age_range": "${age + 11}-${age + 15}歲", "phase": "長遠收穫期", "description": "流年預測", "advice": "長遠建議" }
+    { "age_range": "歲數區間", "phase": "過去關鍵期", "description": "流年描述", "advice": "建議" },
+    { "age_range": "${Math.max(1, age - 1)}-${age + 1}歲", "phase": "當前重點", "description": "現在的流年重點", "advice": "行動建議" },
+    { "age_range": "${age + 2}-${age + 5}歲", "phase": "未來轉折期（一）", "description": "流年預測", "advice": "佈局建議" },
+    { "age_range": "${age + 6}-${age + 10}歲", "phase": "未來轉折期（二）", "description": "流年預測", "advice": "佈局建議" },
+    { "age_range": "${age + 11}-${age + 15}歲", "phase": "未來轉折期（三）", "description": "流年預測", "advice": "長遠建議" }
   ],
   "crystal_recommendations": [
     {
-      "name": "必須從專屬收藏清單挑選的名稱",
+      "name": "從 10 款收藏清單挑選的名稱",
       "hand": "左手 或 右手",
       "reason": "結合手相、流年與「左進右出」原則說明佩戴原因"
     }
   ],
   "actionable_advice": {
-    "career": "事業實踐建議",
-    "wealth": "財富實踐建議",
-    "relationships": "感情與人際實踐建議",
-    "health": "健康與作息實踐建議"
+    "career": "事業建議",
+    "wealth": "財富建議",
+    "relationships": "感情與人際建議",
+    "health": "健康與作息建議"
   }
 }`;
 
@@ -814,12 +831,7 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                         contents: [{
                             parts: [
                                 { text: systemPrompt },
-                                {
-                                    inline_data: {
-                                        mime_type: 'image/jpeg',
-                                        data: currentImageBase64
-                                    }
-                                }
+                                { inline_data: { mime_type: 'image/jpeg', data: currentImageBase64 } }
                             ]
                         }],
                         generationConfig: {
@@ -838,20 +850,12 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                 let rawText = jsonRes.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (!rawText) throw new Error('模型未回傳有效內容，請確認照片清晰度後重試。');
 
-                // 安全清除可能出現的 ```json 標記
                 rawText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
                 const parsedData = JSON.parse(rawText);
 
                 currentReport = {
                     id: Date.now(),
-                    meta: {
-                        name,
-                        gender,
-                        age,
-                        dominantHand,
-                        handSide,
-                        date: new Date().toLocaleString('zh-TW')
-                    },
+                    meta: { name, gender, age, handSide, date: new Date().toLocaleString('zh-TW') },
                     data: parsedData
                 };
 
@@ -859,25 +863,24 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                 saveToHistory(currentReport);
                 showToast('AI 深度解析完成，已自動儲存至本機紀錄！', 'success');
                 resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
             } catch (err) {
                 console.error(err);
-                showToast(`解析失敗：${err.message}`, 'error');
+                showToast('解析失敗：' + err.message, 'error');
             } finally {
                 stopLoadingText();
                 analyzeBtn.disabled = false;
                 scanOverlay.classList.add('hidden');
                 loadingStatus.classList.add('hidden');
             }
-        });
+        }
 
-        // 渲染報告卡片
+        // 渲染結構化報告
         function renderReport(report) {
             const { meta, data } = report;
             document.getElementById('report-meta').textContent =
-                `${meta.name}（${meta.gender}・${meta.age}歲）｜拍攝手別：${meta.handSide}（慣用${meta.dominantHand}）｜時間：${meta.date}`;
+                `${meta.name}（${meta.gender}・${meta.age}歲）｜分析手別：${meta.handSide}｜時間：${meta.date}`;
 
-            // 1. 能量印記／彩蛋卡片
+            // 1. 能量印記彩蛋卡片
             const markCard = document.getElementById('energy-mark-card');
             if (data.energy_mark && data.energy_mark.detected) {
                 markCard.classList.remove('hidden');
@@ -888,30 +891,23 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                 markCard.classList.add('hidden');
             }
 
-            // 整體總評
             document.getElementById('overall-summary').textContent = data.overall_summary || '';
-
-            // 2. 手型格局
             document.getElementById('hand-shape-type').textContent = data.hand_shape?.type || '綜合型手掌';
             document.getElementById('hand-shape-element').textContent = data.hand_shape?.element ? `五行屬性：${data.hand_shape.element}` : '';
             document.getElementById('hand-shape-desc').textContent = data.hand_shape?.description || '';
 
-            // 3. 三大主線
             const linesArr = [data.major_lines?.life, data.major_lines?.head, data.major_lines?.heart].filter(Boolean);
             document.getElementById('major-lines-container').innerHTML = linesArr.map(l => `
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4 sm:p-5">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <h4 class="font-serif text-base sm:text-lg text-gold-200 flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
-                            ${l.title}
+                            <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>${l.title || ''}
                         </h4>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-gold-400/10 border border-gold-400/30 text-gold-200">${l.status}</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-gold-400/10 border border-gold-400/30 text-gold-200">${l.status || ''}</span>
                     </div>
-                    <p class="text-sm text-stone-200 leading-relaxed">${l.detail}</p>
-                </div>
-            `).join('');
+                    <p class="text-sm text-stone-200 leading-relaxed">${l.detail || ''}</p>
+                </div>`).join('');
 
-            // 4. 輔助線與掌丘
             const mm = data.minor_lines_and_mounts || {};
             document.getElementById('minor-and-mounts-container').innerHTML = `
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
@@ -923,16 +919,14 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                     <p class="text-sm text-stone-300 leading-relaxed">${mm.sun || ''}</p>
                 </div>
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
-                    <h4 class="font-serif text-base text-gold-200 mb-1.5">財運線與理財紋</h4>
+                    <h4 class="font-serif text-base text-gold-200 mb-1.5">財運線與特殊紋路</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${mm.wealth || ''}</p>
                 </div>
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
                     <h4 class="font-serif text-base text-gold-200 mb-1.5">七大掌丘綜合評估</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${mm.mounts_summary || ''}</p>
-                </div>
-            `;
+                </div>`;
 
-            // 5. 垂直視覺化流年時間軸
             document.getElementById('timeline-container').innerHTML = (data.timeline || []).map((t, idx) => {
                 const isCurrent = (t.phase || '').includes('當前') || idx === 1;
                 return `
@@ -940,91 +934,70 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                     <span class="absolute -left-[31px] sm:-left-[33px] top-1.5 w-3.5 h-3.5 rounded-full ${isCurrent ? 'bg-gold-200 ring-4 ring-gold-400/25 shadow-[0_0_12px_#d4af37]' : 'bg-ink border-2 border-gold-400/75'}"></span>
                     <div class="rounded-xl p-4 ${isCurrent ? 'bg-gold-400/10 border border-gold-400/45' : 'bg-ink-dark/75 border border-gold-400/20'}">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <span class="font-serif text-sm sm:text-base ${isCurrent ? 'text-gold-200 font-semibold' : 'text-gold-300'}">${t.phase}</span>
-                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-ink border border-gold-400/35 text-gold-200">${t.age_range}</span>
+                            <span class="font-serif text-sm sm:text-base ${isCurrent ? 'text-gold-200 font-semibold' : 'text-gold-300'}">${t.phase || ''}</span>
+                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-ink border border-gold-400/35 text-gold-200">${t.age_range || ''}</span>
                         </div>
-                        <p class="text-sm text-stone-200 leading-relaxed mb-2">${t.description}</p>
+                        <p class="text-sm text-stone-200 leading-relaxed mb-2">${t.description || ''}</p>
                         <div class="text-xs text-gold-100/90 bg-ink/65 border border-gold-400/15 rounded-lg px-3 py-2">
-                            <strong class="text-gold-200">建議：</strong>${t.advice}
+                            <strong class="text-gold-200">建議：</strong>${t.advice || ''}
                         </div>
                     </div>
                 </div>`;
             }).join('');
 
-            // 6. 專屬水晶與「左進右出」建議
             document.getElementById('crystals-container').innerHTML = (data.crystal_recommendations || []).map(c => {
                 const isLeft = (c.hand || '').includes('左');
                 return `
                 <div class="bg-ink-dark/80 border border-gold-400/30 rounded-xl p-4 flex flex-col">
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="font-serif text-base text-gold-200 font-semibold">${c.name}</span>
+                        <span class="font-serif text-base text-gold-200 font-semibold">${c.name || ''}</span>
                         <span class="text-xs px-2.5 py-0.5 rounded-full border ${isLeft ? 'bg-emerald-500/10 border-emerald-400/40 text-emerald-300' : 'bg-amber-500/10 border-amber-400/40 text-amber-300'}">
-                            建議戴${c.hand}
+                            建議戴${c.hand || ''}
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-stone-300 leading-relaxed flex-1">${c.reason}</p>
+                    <p class="text-xs sm:text-sm text-stone-300 leading-relaxed flex-1">${c.reason || ''}</p>
                 </div>`;
             }).join('');
 
-            // 7. 實踐建議
             const adv = data.actionable_advice || {};
             document.getElementById('advice-container').innerHTML = `
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
-                    <h4 class="font-serif text-gold-200 text-sm mb-2 flex items-center gap-1.5">
-                        <i data-lucide="briefcase" class="w-4 h-4 text-gold-400"></i> 事業方向
-                    </h4>
+                    <h4 class="font-serif text-gold-200 text-sm mb-2">事業方向</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${adv.career || ''}</p>
                 </div>
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
-                    <h4 class="font-serif text-gold-200 text-sm mb-2 flex items-center gap-1.5">
-                        <i data-lucide="coins" class="w-4 h-4 text-gold-400"></i> 財富累積
-                    </h4>
+                    <h4 class="font-serif text-gold-200 text-sm mb-2">財富累積</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${adv.wealth || ''}</p>
                 </div>
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
-                    <h4 class="font-serif text-gold-200 text-sm mb-2 flex items-center gap-1.5">
-                        <i data-lucide="heart-handshake" class="w-4 h-4 text-gold-400"></i> 感情與人際
-                    </h4>
+                    <h4 class="font-serif text-gold-200 text-sm mb-2">感情與人際</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${adv.relationships || ''}</p>
                 </div>
                 <div class="bg-ink-dark/75 border border-gold-400/20 rounded-xl p-4">
-                    <h4 class="font-serif text-gold-200 text-sm mb-2 flex items-center gap-1.5">
-                        <i data-lucide="activity" class="w-4 h-4 text-gold-400"></i> 健康與作息
-                    </h4>
+                    <h4 class="font-serif text-gold-200 text-sm mb-2">健康與作息</h4>
                     <p class="text-sm text-stone-300 leading-relaxed">${adv.health || ''}</p>
-                </div>
-            `;
+                </div>`;
 
-            resultSection.classList.remove('hidden');
-            lucide.createIcons();
+            document.getElementById('result-section').classList.remove('hidden');
         }
 
-        // 複製完整報告純文字
+        // 一鍵複製純文字報告
         function copyFullReport() {
             if (!currentReport) return;
             const { meta, data } = currentReport;
             let text = `【玄墨金紋 — AI 手相與能量印記解析報告】\n`;
-            text += `姓名：${meta.name}｜性別：${meta.gender}｜年齡：${meta.age}歲\n`;
-            text += `拍攝手別：${meta.handSide}（慣用${meta.dominantHand}）｜時間：${meta.date}\n\n`;
-
+            text += `姓名：${meta.name}｜性別：${meta.gender}｜年齡：${meta.age}歲｜手別：${meta.handSide}｜時間：${meta.date}\n\n`;
             if (data.energy_mark?.detected) {
-                text += `◆ 偵測到掌心能量印記／彩蛋（已過濾干擾）\n`;
-                text += `${data.energy_mark.title}（${data.energy_mark.symbols}）\n`;
-                text += `${data.energy_mark.meaning}\n\n`;
+                text += `◆ 能量印記彩蛋（已自動過濾干擾）\n${data.energy_mark.title}（${data.energy_mark.symbols}）\n${data.energy_mark.meaning}\n\n`;
             }
-
             text += `◆ 整體格局總評\n${data.overall_summary}\n\n`;
-            text += `◆ 手型格局：${data.hand_shape?.type}（五行：${data.hand_shape?.element}）\n${data.hand_shape?.description}\n\n`;
+            text += `◆ 五行手型格局：${data.hand_shape?.type}（${data.hand_shape?.element}）\n${data.hand_shape?.description}\n\n`;
             text += `◆ 三大主線\n`;
             [data.major_lines?.life, data.major_lines?.head, data.major_lines?.heart].filter(Boolean).forEach(l => {
                 text += `- ${l.title} [${l.status}]：${l.detail}\n`;
             });
-            text += `\n◆ 輔助線與掌丘\n`;
-            text += `- 事業線：${data.minor_lines_and_mounts?.career}\n`;
-            text += `- 太陽線：${data.minor_lines_and_mounts?.sun}\n`;
-            text += `- 財運線：${data.minor_lines_and_mounts?.wealth}\n`;
-            text += `- 掌丘總評：${data.minor_lines_and_mounts?.mounts_summary}\n\n`;
-            text += `◆ 專屬流年時間軸\n`;
+            text += `\n◆ 輔助線與七大掌丘\n- 事業線：${data.minor_lines_and_mounts?.career}\n- 太陽線：${data.minor_lines_and_mounts?.sun}\n- 財運線：${data.minor_lines_and_mounts?.wealth}\n- 掌丘總評：${data.minor_lines_and_mounts?.mounts_summary}\n\n`;
+            text += `◆ 視覺化流年時間軸\n`;
             (data.timeline || []).forEach(t => {
                 text += `- [${t.phase}｜${t.age_range}] ${t.description}\n  建議：${t.advice}\n`;
             });
@@ -1032,11 +1005,7 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
             (data.crystal_recommendations || []).forEach(c => {
                 text += `- ${c.name}（建議戴${c.hand}）：${c.reason}\n`;
             });
-            text += `\n◆ 實踐建議\n`;
-            text += `- 事業：${data.actionable_advice?.career}\n`;
-            text += `- 財富：${data.actionable_advice?.wealth}\n`;
-            text += `- 感情：${data.actionable_advice?.relationships}\n`;
-            text += `- 健康：${data.actionable_advice?.health}\n`;
+            text += `\n◆ 實踐建議\n- 事業：${data.actionable_advice?.career}\n- 財富：${data.actionable_advice?.wealth}\n- 感情：${data.actionable_advice?.relationships}\n- 健康：${data.actionable_advice?.health}\n`;
 
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -1044,38 +1013,35 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast('已複製完整報告', 'success');
+            showToast('已複製純文字報告', 'success');
         }
 
-        document.getElementById('copy-report-btn').addEventListener('click', copyFullReport);
-        document.getElementById('copy-report-top-btn').addEventListener('click', copyFullReport);
-
-        // 本機歷史紀錄管理（最多 4 筆）
+        // 本機歷史紀錄（最多 4 筆）
+        function toggleHistoryPanel() {
+            const panel = document.getElementById('history-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
         function getHistory() {
-            try {
-                return JSON.parse(localStorage.getItem(KEY_HISTORY)) || [];
-            } catch {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem(KEY_HISTORY)) || []; }
+            catch { return []; }
         }
-
         function saveToHistory(report) {
             const list = getHistory().filter(item => item.id !== report.id);
             list.unshift(report);
             localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, MAX_HISTORY)));
             renderHistoryList();
         }
-
-        document.getElementById('save-history-btn').addEventListener('click', () => {
+        function saveCurrentToHistory() {
             if (!currentReport) return;
             saveToHistory(currentReport);
             showToast('已儲存至本機紀錄', 'success');
-        });
-
+        }
         function renderHistoryList() {
             const list = getHistory();
-            document.getElementById('history-count').textContent = list.length;
+            const countEl = document.getElementById('history-count');
+            if (countEl) countEl.textContent = list.length;
             const container = document.getElementById('history-list');
+            if (!container) return;
             if (list.length === 0) {
                 container.innerHTML = `<p class="text-xs text-stone-500 col-span-full py-1">目前尚無歷史紀錄。</p>`;
                 return;
@@ -1089,33 +1055,34 @@ c. 水晶推薦（crystal_recommendations）：必須嚴格「只從」以下使
                         <div class="text-[11px] text-stone-500 mt-0.5">${item.meta.date}</div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="loadHistory(${item.id})" class="p-1.5 text-gold-200 hover:bg-gold-400/10 rounded-lg" title="檢視此紀錄">
-                            <i data-lucide="folder-open" class="w-4 h-4"></i>
-                        </button>
-                        <button type="button" onclick="deleteHistory(${item.id})" class="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-900/20 rounded-lg" title="刪除此紀錄">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
+                        <button type="button" onclick="loadHistory(${item.id})" class="p-1.5 text-gold-200 hover:bg-gold-400/10 rounded-lg text-xs" title="檢視此紀錄">檢視</button>
+                        <button type="button" onclick="deleteHistory(${item.id})" class="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-900/20 rounded-lg text-xs" title="刪除此紀錄">刪除</button>
                     </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
+                </div>`).join('');
         }
-
-        window.loadHistory = function(id) {
+        function loadHistory(id) {
             const found = getHistory().find(i => i.id === id);
             if (!found) return;
             currentReport = found;
             renderReport(found);
             showToast(`已載入 ${found.meta.name} 的解析紀錄`, 'info');
-            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-
-        window.deleteHistory = function(id) {
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function deleteHistory(id) {
             const updated = getHistory().filter(i => i.id !== id);
             localStorage.setItem(KEY_HISTORY, JSON.stringify(updated));
             renderHistoryList();
             showToast('已刪除該筆歷史紀錄', 'info');
-        };
+        }
+
+        // 頁面載入完成初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem(KEY_API);
+            const keyInput = document.getElementById('api-key-input');
+            if (savedKey && keyInput) keyInput.value = savedKey;
+            applyReturnUrl(localStorage.getItem(KEY_URL) || DEFAULT_RETURN_URL);
+            renderHistoryList();
+        });
     </script>
 </body>
 </html>
